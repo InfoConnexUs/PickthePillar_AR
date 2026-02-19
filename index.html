@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>أي نهج بيانات ستستخدم؟</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --card-bg: #ffffff;
+      --border-subtle: #e5e7eb;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #ecfdf3;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 1rem;
+      background: var(--bg);
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 1rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 0.3rem;
+    }
+
+    .subtitle {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .intro-box {
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.85rem 0.95rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .intro-emoji {
+      font-size: 1.2rem;
+      margin-left: 0.35rem;
+    }
+
+    .intro-box ul {
+      margin: 0.35rem 0 0.15rem;
+      padding-right: 1.1rem;
+      font-size: 0.88rem;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    button {
+      border: none;
+      padding: 0.55rem 1.05rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 0.8rem;
+      flex-wrap: wrap;
+      flex-direction: row-reverse;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+    }
+
+    .badge-emoji {
+      font-size: 1rem;
+    }
+
+    .score-chip {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: 1.6fr 2.1fr;
+      gap: 0.9rem;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 900px) {
+      .board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.8rem;
+      font-size: 0.9rem;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+      flex-direction: row-reverse;
+    }
+
+    .panel-title .emoji {
+      font-size: 1.1rem;
+    }
+
+    .panel-subtext {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .scenario-box {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      padding: 0.7rem;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      position: relative;
+    }
+
+    .scenario-label {
+      position: absolute;
+      top: -0.55rem;
+      right: 0.7rem;
+      background: #ffffff;
+      padding: 0 0.4rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .scenario-context {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    .approach-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.2rem;
+    }
+
+    .approach-card {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      padding: 0.55rem 0.7rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      font-size: 0.88rem;
+      flex-direction: row-reverse;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .approach-card.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .approach-card.incorrect {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .approach-card.selected:not(.correct):not(.incorrect) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12);
+    }
+
+    .approach-icon {
+      font-size: 1.1rem;
+      margin-top: 0.05rem;
+    }
+
+    .approach-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      flex: 1;
+    }
+
+    .approach-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .approach-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .approach-checkbox {
+      margin-top: 0.2rem;
+    }
+
+    .bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      margin-top: 0.9rem;
+      flex-wrap: wrap;
+      flex-direction: row-reverse;
+    }
+
+    .feedback-box {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.84rem;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .feedback-title {
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-direction: row-reverse;
+    }
+
+    .feedback-title .emoji {
+      font-size: 1rem;
+    }
+
+    .feedback-text {
+      font-size: 0.84rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section id="intro-screen">
+      <h1>أي نهج بيانات ستستخدم؟</h1>
+      <p class="subtitle">
+        تمرَّن على اختيار <strong>نهج البيانات</strong> أو مزيج النهوج الأنسب لكل سيناريو من سيناريوهات قياس أثر السلام.
+      </p>
+
+      <div class="intro-box">
+        <div><span class="intro-emoji">📊</span><strong>الخلفية:</strong></div>
+        <p>
+          يستخدم إطار تأثير السلام ثلاث طرق رئيسية للعمل مع البيانات:
+          بيانات التجربة المعيشة، والمقاييس المتماشية، ونهج التأمّل والتعلّم.
+          يمكن الجمع بين هذه النهوج المختلفة بحسب نوع الأسئلة التي نريد الإجابة عنها.
+        </p>
+        <div><span class="intro-emoji">🎮</span><strong>مهمتك:</strong></div>
+        <ul>
+          <li>اقرأ السيناريو الذي يصف مشروعاً أو سؤال تقييم.</li>
+          <li>اختر نهج البيانات (أو مجموعة النهوج) التي ستستخدمها.</li>
+          <li>في بعض السيناريوهات نهج واحد يكفي، وفي أخرى تحتاج إلى نهجين أو ثلاثة معاً.</li>
+        </ul>
+        <p style="margin-top:0.35rem;font-size:0.84rem;color:var(--text-muted);">
+          اسأل نفسك: هل نحتاج إلى <strong>عمق محلي</strong>؟ أم إلى <strong>قابلية مقارنة بين عدّة أماكن</strong>؟
+          أم إلى فهم <strong>نتائج متوقعة وغير متوقعة</strong>؟
+        </p>
+        <div class="center" style="margin-top:0.6rem;">
+          <button class="primary" id="start-btn">بدء اللعبة</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-screen" class="hidden">
+      <div class="top-row">
+        <div class="badge">
+          <span class="badge-emoji">🧠</span>
+          <span>السيناريو <span id="scenario-number">1</span> من <span id="scenario-total">6</span></span>
+        </div>
+        <div class="badge">
+          <span class="badge-emoji">⭐</span>
+          <span class="score-chip" id="score-chip">النتيجة: 0 / 0</span>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="panel">
+          <div class="panel-title">
+            <span class="emoji">📋</span>
+            <span>السيناريو</span>
+          </div>
+          <div class="panel-subtext">
+            اقرأ ما الذي تحاول الفريق فهمه، ثم قرّر أي نهج بيانات يناسب ذلك.
+          </div>
+
+          <div class="scenario-box">
+            <div class="scenario-label">وصف المشروع</div>
+            <div id="scenario-text"></div>
+            <div class="scenario-context" id="scenario-question"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span class="emoji">🧩</span>
+            <span>اختيار نهج البيانات</span>
+          </div>
+          <div class="panel-subtext">
+            يمكنك اختيار نهج واحد أو أكثر. الإجابة الكاملة هي مجموعة النهوج الأكثر ملاءمة للسيناريو.
+          </div>
+
+          <div class="approach-list" id="approach-list">
+            <!-- JS -->
+          </div>
+          <div class="hint-text">
+            تلميح: فكّر إن كان الفريق بحاجة أكثر إلى قصص وتجارب محلية، أو أرقام قابلة للمقارنة بين الأماكن، أو فهم أعمق للنتائج المتوقَّعة وغير المتوقَّعة.
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="feedback-box" id="feedback-box">
+          <div class="feedback-title">
+            <span class="emoji" id="feedback-emoji">💡</span>
+            <span id="feedback-title-text">اختر نهجاً واحداً أو أكثر ثم اضغط "تحقّق من الإجابة".</span>
+          </div>
+          <div class="feedback-text" id="feedback-text">
+            يمكنك الجمع بين أكثر من نهج بيانات في نفس الوقت. عندك حرية اختيار مزيج النهوج، ثم يمكنك رؤية الملاحظات.
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="secondary" id="restart-btn">إعادة البدء</button>
+          <button class="primary" id="check-btn">تحقّق من الإجابة</button>
+          <button class="primary" id="next-btn" disabled>السيناريو التالي</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const approaches = [
+      {
+        id: "lived_experience",
+        icon: "🗣️",
+        label: "بيانات التجربة المعيشة",
+        desc:
+          "تجارب الناس وتعريفاتهم الخاصة للسلام والأمان (مثل الأسئلة المفتوحة، والمناقشات المجتمعية)."
+      },
+      {
+        id: "aligned_measures",
+        icon: "📏",
+        label: "المقاييس المتماشية",
+        desc:
+          "مؤشرات موحَّدة يمكن مقارنتها عبر مواقع وبلدان مختلفة (مثل باقة المؤشرات المتماشية في إطار تأثير السلام)."
+      },
+      {
+        id: "reflection_learning",
+        icon: "🔍",
+        label: "نهج التأمّل والتعلّم",
+        desc:
+          "حصاد النتائج، وملاحظات الخبراء، وتمارين التعلّم لالتقاط التغيّرات المتوقَّعة وغير المتوقَّعة."
+      }
+    ];
+
+    const scenarios = [
+      {
+        id: "s1",
+        text:
+          "تبدأ منظمتك مشروعاً في منطقة حدودية نائية لم تعمل فيها من قبل. يتحدث المجتمع لغة محلية قليلة التوثيق، " +
+          "وتجارب الناس مع الأمان مختلفة جداً عما تعكسه الاستبيانات الوطنية.",
+        question:
+          "أي نهج بيانات سيساعدك على فهم كيف يعرّف الناس في هذا المكان الأمان والثقة والسلام بكلماتهم هم؟",
+        correct: ["lived_experience"],
+        explanation:
+          "في سياق جديد وفريد، من المهم أولاً فهم كيفية تعريف الناس محلياً للسلام والأمان والثقة. بيانات التجربة المعيشة هي الأنسب لاستنباط المعاني والأولويات المحلية قبل محاولة التعميم أو المقارنة."
+      },
+      {
+        id: "s2",
+        text:
+          "يموّل أحد المانحين مشاريع سلام متشابهة في ستة بلدان، ويريد رؤية التقدّم في الثقة بالمؤسسات الحكومية " +
+          "لدى النساء والرجال في كل المواقع. كما يطلب فهماً لأثر البرنامج من حيث النتائج الإيجابية أو السلبية غير المتوقَّعة.",
+        question:
+          "أي مزيج من نهوج البيانات يتيح لك تقديم أرقام قابلة للمقارنة للمانح، وفي الوقت نفسه إظهار النتائج غير المتوقَّعة؟",
+        correct: ["aligned_measures", "reflection_learning"],
+        explanation:
+          "المقاييس المتماشية توفّر مؤشرات قابلة للمقارنة حول الثقة في المؤسسات عبر البلدان. نهج التأمّل والتعلّم (مثل حصاد النتائج وملاحظات الخبراء) يساعد على تفسير الأرقام وكشف النتائج غير المتوقَّعة."
+      },
+      {
+        id: "s3",
+        text:
+          "فريق محلي يصمّم سلسلة من الحوارات المجتمعية في منطقة خارجة من عنف حديث. يريد الفريق التأكّد من أن " +
+          "الحوارات تعالج فعلاً هموم الناس، كما يريد تعلّم نوع التغيّرات التي تلاحظها المجتمعات مع تقدّم الحوارات.",
+        question:
+          "أي نهوج بيانات تساعد الفريق على تصميم حوارات ذات صلة ومتابعة النتائج التي تظهر بمرور الوقت؟",
+        correct: ["lived_experience", "reflection_learning"],
+        explanation:
+          "بيانات التجربة المعيشة تمكِّن الفريق من سماع أولويات المجتمع وهمومه مباشرة. نهج التأمّل والتعلّم يساعد على تتبّع وتفسير التغيّرات التي تنشأ نتيجة عملية الحوار."
+      },
+      {
+        id: "s4",
+        text:
+          "منظمة دولية تعدّ ورقة تعلّم عالمية تقارن التماسك الاجتماعي وقدرة الشباب على الفعل في أربعة بلدان. " +
+          "تحتاج المنظمة إلى بيانات يمكن عرضها على نفس الرسوم البيانية ومقارنتها جنباً إلى جنب.",
+        question:
+          "أي نهج بيانات يجب أن تعطيه الأولوية لإجراء مقارنات صالحة بين البلدان الأربعة؟",
+        correct: ["aligned_measures"],
+        explanation:
+          "للمقارنة بين بلدان مختلفة، تحتاج إلى مؤشرات موحَّدة تقيس نفس المفهوم في كل مكان. المقاييس المتماشية مصمَّمة تحديداً لهذا النوع من المقارنات عبر السياقات."
+      },
+      {
+        id: "s5",
+        text:
+          "بعد ثلاث سنوات من تنفيذ برنامج كبير لبناء السلام، يطلب المانح مراجعة مرحلية. يريد أن يعرف: " +
+          "كيف تغيّرت المؤشرات الرئيسية، وماذا تقول المجتمعات عن التغيّرات التي رصدوها، وما هي النتائج المتوقَّعة وغير المتوقَّعة " +
+          "التي ظهرت خارج إطار المنطق الأصلي للمشروع.",
+        question:
+          "أي مزيج من نهوج البيانات يعطي صورة أكثر شمولاً عن التقدّم والتعلّم؟",
+        correct: ["lived_experience", "aligned_measures", "reflection_learning"],
+        explanation:
+          "المقاييس المتماشية توضح تغيّر المؤشرات المشتركة. بيانات التجربة المعيشة تكشف كيف ترى المجتمعات التغيّر وما الذي يعنيه لها. " +
+          "نهج التأمّل والتعلّم يلتقط النتائج المعقّدة، المتوقَّعة وغير المتوقَّعة، التي لا تظهر في الأرقام وحدها."
+      },
+      {
+        id: "s6",
+        text:
+          "مكتب قطري يحتاج إلى فحص سريع لمعرفة ما إذا كان برنامج سلام جديد للشباب يسير في الاتجاه الصحيح. " +
+          "يريد رؤية التغيّر الأوّلي في شعور الشباب بالأمان والقدرة على الفعل في المجتمعات المستهدفة، وفهم أسباب هذه التغيّرات.",
+        question:
+          "أي نهوج بيانات ستسمح له برؤية التغيّر في المؤشرات وأيضاً القصص التي تشرح هذا التغيّر؟",
+        correct: ["aligned_measures", "lived_experience"],
+        explanation:
+          "المقاييس المتماشية توفّر إشارات كمية مبكّرة عن الأمان والقدرة على الفعل. بيانات التجربة المعيشة تقدّم روايات تشرح لماذا يشعر الشباب بهذه الطريقة وكيف يؤثّر البرنامج على تجاربهم."
+      }
+    ];
+
+    const introScreen = document.getElementById("intro-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const checkBtn = document.getElementById("check-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreChipEl = document.getElementById("score-chip");
+    const scenarioNumberEl = document.getElementById("scenario-number");
+    const scenarioTotalEl = document.getElementById("scenario-total");
+    const scenarioTextEl = document.getElementById("scenario-text");
+    const scenarioQuestionEl = document.getElementById("scenario-question");
+    const approachListEl = document.getElementById("approach-list");
+    const feedbackEmojiEl = document.getElementById("feedback-emoji");
+    const feedbackTitleTextEl = document.getElementById("feedback-title-text");
+    const feedbackTextEl = document.getElementById("feedback-text");
+
+    scenarioTotalEl.textContent = scenarios.length.toString();
+
+    let currentIndex = 0;
+    let score = 0;
+    let hasChecked = false;
+    let selected = new Set();
+
+    function startGame() {
+      introScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      currentIndex = 0;
+      score = 0;
+      loadScenario();
+      updateScore();
+    }
+
+    function restartGame() {
+      currentIndex = 0;
+      score = 0;
+      loadScenario();
+      updateScore();
+    }
+
+    function loadScenario() {
+      const scenario = scenarios[currentIndex];
+      hasChecked = false;
+      selected = new Set();
+      nextBtn.disabled = true;
+
+      scenarioNumberEl.textContent = (currentIndex + 1).toString();
+      scenarioTextEl.textContent = scenario.text;
+      scenarioQuestionEl.textContent = scenario.question;
+
+      feedbackEmojiEl.textContent = "💡";
+      feedbackTitleTextEl.textContent =
+        "اختر نهجاً واحداً أو أكثر ثم اضغط \"تحقّق من الإجابة\".";
+      feedbackTextEl.textContent =
+        "يمكنك الجمع بين نهوج مختلفة بحسب ما يحتاجه الفريق من نوع أدلّة.";
+
+      approachListEl.innerHTML = "";
+      approaches.forEach((ap) => {
+        const card = document.createElement("label");
+        card.className = "approach-card";
+        card.dataset.approachId = ap.id;
+
+        const icon = document.createElement("div");
+        icon.className = "approach-icon";
+        icon.textContent = ap.icon;
+
+        const body = document.createElement("div");
+        body.className = "approach-body";
+
+        const label = document.createElement("div");
+        label.className = "approach-label";
+        label.textContent = ap.label;
+
+        const desc = document.createElement("div");
+        desc.className = "approach-desc";
+        desc.textContent = ap.desc;
+
+        const checkboxWrapper = document.createElement("div");
+        checkboxWrapper.className = "approach-checkbox";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = ap.id;
+
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            selected.add(ap.id);
+            card.classList.add("selected");
+          } else {
+            selected.delete(ap.id);
+            card.classList.remove("selected");
+          }
+        });
+
+        checkboxWrapper.appendChild(checkbox);
+        body.appendChild(label);
+        body.appendChild(desc);
+        body.appendChild(checkboxWrapper);
+
+        card.appendChild(body);
+        card.appendChild(icon);
+
+        approachListEl.appendChild(card);
+      });
+    }
+
+    function setsEqual(a, b) {
+      if (a.size !== b.size) return false;
+      for (const val of a) {
+        if (!b.has(val)) return false;
+      }
+      return true;
+    }
+
+    function checkAnswer() {
+      if (hasChecked) return;
+
+      const scenario = scenarios[currentIndex];
+      const correctSet = new Set(scenario.correct);
+      const selectedSet = new Set(selected);
+
+      hasChecked = true;
+
+      approaches.forEach((ap) => {
+        const card = approachListEl.querySelector(
+          '.approach-card[data-approach-id="' + ap.id + '"]'
+        );
+        if (!card) return;
+        const isCorrect = correctSet.has(ap.id);
+        const isSelected = selectedSet.has(ap.id);
+
+        card.classList.remove("correct", "incorrect", "selected");
+
+        if (isCorrect && isSelected) {
+          card.classList.add("correct");
+        } else if (!isCorrect && isSelected) {
+          card.classList.add("incorrect");
+        }
+      });
+
+      const fullyCorrect = setsEqual(correctSet, selectedSet);
+
+      if (selectedSet.size === 0) {
+        feedbackEmojiEl.textContent = "🤔";
+        feedbackTitleTextEl.textContent = "لم تختر أي نهج بيانات.";
+        feedbackTextEl.textContent =
+          "حاول من جديد، واختر نهجاً واحداً على الأقل. فكّر في نوع الدليل الذي تحتاجه للإجابة عن سؤال السيناريو.";
+      } else if (fullyCorrect) {
+        score++;
+        feedbackEmojiEl.textContent = "✅";
+        feedbackTitleTextEl.textContent = "اختيار ممتاز!";
+        feedbackTextEl.textContent = scenario.explanation;
+      } else {
+        feedbackEmojiEl.textContent = "🔄";
+        feedbackTitleTextEl.textContent = "إجابة صحيحة جزئياً.";
+        feedbackTextEl.textContent =
+          scenario.explanation +
+          " انظر أي النهوج تم تمييزها كصحيحة، وأي نهوج اخترتها أنت ولا تتناسب تماماً مع ما يحتاجه السيناريو.";
+      }
+
+      updateScore();
+      nextBtn.disabled = currentIndex >= scenarios.length - 1;
+    }
+
+    function goToNextScenario() {
+      if (currentIndex < scenarios.length - 1) {
+        currentIndex++;
+        loadScenario();
+      }
+    }
+
+    function updateScore() {
+      scoreChipEl.textContent = "النتيجة: " + score + " / " + currentIndex;
+    }
+
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", restartGame);
+    checkBtn.addEventListener("click", checkAnswer);
+    nextBtn.addEventListener("click", goToNextScenario);
+  </script>
+</body>
+</html>
